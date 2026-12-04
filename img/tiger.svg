@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 420" role="img" aria-labelledby="t">
+  <title id="t">A geometric tiger head with circuit-board stripes</title>
+  <style>
+    .trace { fill: none; stroke: #0b0b0b; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+    .via { fill: #0b0b0b; }
+    .pulse { fill: none; stroke: #fff3b0; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 10 90; animation: flow 2.8s linear infinite; }
+    .whisk { fill: none; stroke: #2a2a2a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .glow { animation: glow 3.2s ease-in-out infinite; }
+    .lid { transform-box: fill-box; transform-origin: center; animation: blink 6s infinite; }
+    .ring { fill: none; stroke: #ffbb00; stroke-opacity: .35; stroke-width: 1.5; stroke-dasharray: 3 9; animation: spin 40s linear infinite; transform-origin: 200px 215px; }
+    .code { font: 600 22px "JetBrains Mono", ui-monospace, monospace; fill: #ffbb00; }
+    .bin { font: 500 13px "JetBrains Mono", ui-monospace, monospace; fill: #ffbb00; fill-opacity: .35; }
+    @keyframes flow { to { stroke-dashoffset: -100; } }
+    @keyframes glow { 50% { opacity: .8; } }
+    @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .pulse, .glow, .lid, .ring { animation: none; } }
+  </style>
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffbb00" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ffbb00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="iris" cx="50%" cy="50%" r="60%">
+      <stop offset="0" stop-color="#fffbe0"/>
+      <stop offset=".6" stop-color="#ffe066"/>
+      <stop offset="1" stop-color="#ffbb00"/>
+    </radialGradient>
+
+    <!-- Left half of the face; the right half is the same shapes mirrored. -->
+    <g id="half">
+      <!-- ear -->
+      <polygon points="92,140 88,74 108,62 158,98" fill="#ffbb00"/>
+      <polygon points="88,74 108,62 120,84 92,140" fill="#e6a200"/>
+      <polygon points="102,124 100,84 114,78 142,102" fill="#141414"/>
+      <polygon points="106,112 104,92 124,100" fill="#f4f4f4"/>
+      <!-- head facets -->
+      <polygon points="200,78 128,90 98,126 76,176 64,232 110,264 200,252" fill="#ffbb00"/>
+      <polygon points="200,78 128,90 150,140 200,150" fill="#ffcb3d"/>
+      <polygon points="128,90 98,126 76,176 118,160 150,140" fill="#f0ad00"/>
+      <polygon points="76,176 64,232 110,264 120,214 118,160" fill="#e09a00"/>
+      <polygon points="186,152 200,150 200,214 178,214" fill="#ffd257"/>
+      <!-- cheek ruff -->
+      <polygon points="64,232 30,262 70,276 48,304 118,322 142,284 110,264" fill="#f4f4f4"/>
+      <polygon points="64,232 30,262 70,276 110,264" fill="#dcdcdc"/>
+      <polygon points="70,276 48,304 118,322" fill="#c9c9c9"/>
+      <!-- muzzle + chin -->
+      <polygon points="200,234 162,238 142,284 152,320 200,338" fill="#ffffff"/>
+      <polygon points="162,238 142,284 152,320" fill="#ececec"/>
+      <polygon points="118,320 152,320 200,338 200,356 142,344" fill="#d6d6d6"/>
+      <!-- circuit stripes -->
+      <path class="trace" d="M170 92 V112 L156 126 V144"/><circle class="via" cx="156" cy="146" r="6"/>
+      <path class="trace" d="M142 98 L130 112 V132"/><circle class="via" cx="130" cy="134" r="5.5"/>
+      <path class="trace" d="M80 166 H104 L118 152"/><circle class="via" cx="120" cy="150" r="5.5"/>
+      <path class="trace" d="M68 206 H96 L110 220 H122"/><circle class="via" cx="125" cy="220" r="6"/>
+      <path class="trace" d="M66 232 H98"/><circle class="via" cx="101" cy="232" r="5"/>
+      <path class="pulse" d="M170 92 V112 L156 126 V144"/>
+      <path class="pulse" d="M80 166 H104 L118 152" style="animation-delay:-1s"/>
+      <path class="pulse" d="M68 206 H96 L110 220 H122" style="animation-delay:-1.8s"/>
+      <!-- white brow patch -->
+      <polygon points="122,160 146,148 172,158 150,166" fill="#f4f4f4"/>
+      <!-- eye -->
+      <polygon points="110,192 150,162 186,192 150,210" fill="#0b0b0b"/>
+      <g class="lid">
+        <polygon class="glow" points="124,190 150,174 174,192 150,202" fill="url(#iris)"/>
+        <rect x="147" y="176" width="6" height="24" rx="3" fill="#0b0b0b"/>
+        <rect x="140" y="181" width="4" height="4" fill="#fffbe0"/>
+      </g>
+      <!-- whiskers as traces -->
+      <path class="whisk" d="M164 258 H124 L108 244 H88"/><circle cx="86" cy="244" r="4" fill="#2a2a2a"/>
+      <path class="whisk" d="M162 272 H130 L116 286 H92"/><circle cx="90" cy="286" r="4" fill="#2a2a2a"/>
+      <circle cx="176" cy="252" r="3" fill="#2a2a2a"/><circle cx="168" cy="264" r="3" fill="#2a2a2a"/>
+      <!-- mouth -->
+      <path d="M200 256 Q190 272 174 268" fill="none" stroke="#0b0b0b" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <circle cx="200" cy="215" r="200" fill="url(#halo)"/>
+  <circle class="ring" cx="200" cy="215" r="186"/>
+  <text class="bin" x="22" y="70">0110</text>
+  <text class="bin" x="330" y="64">1010</text>
+  <text class="bin" x="14" y="372">1101</text>
+  <text class="bin" x="344" y="380">0011</text>
+  <text class="code" x="8" y="214">&lt;</text>
+  <text class="code" x="364" y="214">/&gt;</text>
+
+  <use href="#half" xlink:href="#half"/>
+  <use href="#half" xlink:href="#half" transform="translate(400 0) scale(-1 1)"/>
+
+  <!-- centre pieces drawn once -->
+  <path class="trace" d="M200 86 V124"/><circle class="via" cx="200" cy="128" r="6.5"/>
+  <path class="pulse" d="M200 86 V124" style="animation-delay:-.6s"/>
+  <polygon points="178,214 222,214 200,238" fill="#0b0b0b"/>
+  <polygon points="186,216 200,216 196,224" fill="#3a3a3a"/>
+  <path d="M200 236 V256" stroke="#0b0b0b" stroke-width="4" stroke-linecap="round"/>
+</svg>
