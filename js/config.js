@@ -8,12 +8,12 @@
  */
 window.SEC_CONFIG = {
   firebase: {
-    apiKey: "PASTE_YOUR_API_KEY",
-    authDomain: "your-project.firebaseapp.com",
-    projectId: "your-project",
-    storageBucket: "your-project.appspot.com",
-    messagingSenderId: "000000000000",
-    appId: "PASTE_YOUR_APP_ID"
+    apiKey: "AIzaSyCHDfKXoHhiH1vBS8WGVHZizx2gGRxYn88",
+    authDomain: "sec-towson.firebaseapp.com",
+    projectId: "sec-towson",
+    storageBucket: "sec-towson.firebasestorage.app",
+    messagingSenderId: "602546272777",
+    appId: "1:602546272777:web:f15eaedefca476c80216d8"
   },
 
   clubName: "Software Engineering Club",
