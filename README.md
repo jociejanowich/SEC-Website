@@ -31,7 +31,7 @@ Meetings move from **Upcoming** to **Past** automatically once their date has pa
 
 ## How it works
 
-Plain HTML, CSS and JavaScript with no build step, hosted free on **GitHub Pages**. Logins and data use the free Spark plan of the Firebase project **`sec-towson`**: Firebase Authentication for email/password and Google sign-in, and Cloud Firestore for the data.
+Plain HTML, CSS and JavaScript with no build step, hosted free on **GitHub Pages**. Logins and data use the free Spark plan of the Firebase project **`sec-towson`**: Firebase Authentication for email/password sign-in (Towson emails only), and Cloud Firestore for the data.
 
 - Pushing to `main` updates the live site within a minute or two.
 - The Firebase keys in `js/config.js` are meant to be public. What protects the data is `firestore.rules`, which is published in the Firebase console. If you change that file, paste it into **Firestore > Rules** and click Publish again.

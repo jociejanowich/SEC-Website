@@ -4,7 +4,7 @@ rules_version = '2';
 // Firebase console > Firestore Database > Rules, then click Publish.
 //
 //  - Anyone can read meetings and projects (the public site).
-//  - New sign-ups get a "pending" profile and can't approve themselves.
+//  - New sign-ups must use a Towson email, get a "pending" profile, and can't approve themselves.
 //  - Only approved members can read announcements, resources, links and RSVPs.
 //  - Only admins (approved + role "admin") can approve people or edit content.
 
@@ -25,7 +25,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['name', 'email', 'major', 'gradYear', 'reason', 'status', 'role', 'createdAt'])
         && request.resource.data.status == 'pending'
         && request.resource.data.role == 'member'
-        && request.resource.data.email == request.auth.token.email;
+        && request.resource.data.email == request.auth.token.email
+        && request.auth.token.email.lower().matches('.*@(students[.])?towson[.]edu');
 
       // People can edit their own name/major/grad year; admins can change anything (approve, deny, make admin).
       allow update: if isAdmin()

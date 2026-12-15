@@ -3,6 +3,8 @@
 
 const CFG = window.SEC_CONFIG || {};
 const FB_VERSION = "12.12.0";
+// Only Towson addresses can request membership (also enforced in firestore.rules).
+const TOWSON_EMAIL = /@(students\.)?towson\.edu$/i;
 const NOT_CONFIGURED = !CFG.firebase || !CFG.firebase.apiKey || CFG.firebase.apiKey.startsWith("PASTE");
 
 /* ---------------------------------------------------------------- helpers */
@@ -151,12 +153,12 @@ function firebaseBackend() {
     },
     onAuth(cb) { listener = cb; A.onAuthStateChanged(auth, emit); },
     signUp: wrap(async ({ name, email, password, major, gradYear, reason }) => {
+      if (!TOWSON_EMAIL.test(email.trim())) throw new Error("Please use your Towson email (@students.towson.edu or @towson.edu).");
       pendingProfile = { name, major, gradYear, reason };
       const cred = await A.createUserWithEmailAndPassword(auth, email.trim(), password);
       await A.updateProfile(cred.user, { displayName: name });
     }),
     signIn: wrap((email, pw) => A.signInWithEmailAndPassword(auth, email.trim(), pw)),
-    google: wrap(() => A.signInWithPopup(auth, new A.GoogleAuthProvider())),
     reset: wrap(async (email) => { await A.sendPasswordResetEmail(auth, email.trim()); return "Check your inbox for a reset link."; }),
     signOut: wrap(() => A.signOut(auth)),
     updateProfile: wrap(async (patch) => { await F.updateDoc(F.doc(db, "users", user.uid), { name: patch.name, major: patch.major, gradYear: patch.gradYear }); await emit(); }),
@@ -569,7 +571,6 @@ async function pageLogin(main) {
       <h1>${mode === "signup" ? "Request member access" : mode === "reset" ? "Reset password" : "Member login"}</h1>
       <p>${mode === "signup" ? "Create an account and a board member will approve you, usually within a few days. Make sure you've also joined SEC on Involved@TU." : mode === "reset" ? "We'll email you a link to set a new password." : "Members get workshop slides, starter files, RSVPs and club links."}</p>
       <div class="card">
-        ${mode !== "reset" ? `<button class="btn" style="width:100%;justify-content:center" data-google>${icon("mail")} Continue with Google</button><div class="divider">or with email</div>` : ""}
         <form class="form" novalidate>
           ${mode === "signup" ? `<div class="field"><label for="f-name">Full name</label><input id="f-name" name="name" required autocomplete="name"></div>
             <div class="grid g2"><div class="field"><label for="f-major">Major</label><input id="f-major" name="major" placeholder="Computer Science"></div>
@@ -587,7 +588,6 @@ async function pageLogin(main) {
     const msg = $(".form-msg", main);
     const err = (e) => { msg.className = "form-msg err"; msg.textContent = e.message; };
     $$("[data-m]", main).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); mode = a.dataset.m; draw(); }));
-    $("[data-google]", main)?.addEventListener("click", () => api.google().catch(err));
     $("form", main).addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = Object.fromEntries(new FormData(e.target));

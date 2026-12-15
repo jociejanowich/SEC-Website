@@ -28,7 +28,6 @@ anything; every step happens in the browser.
    You can turn **off** Google Analytics. It stays on the free *Spark* plan; no card needed.
 2. **Turn on logins:** left menu **Build > Authentication > Get started**.
    - Enable **Email/Password**.
-   - Enable **Google** (pick the support email, Save).
 3. **Allow your website to use logins:** Authentication > **Settings > Authorized domains > Add domain**,
    and add `YOUR-USERNAME.github.io` (just the domain, no `https://` or path).
 4. **Create the database:** **Build > Firestore Database > Create database**.
@@ -49,7 +48,7 @@ Wait a minute for GitHub Pages to update, then reload the site. You should see t
 
 ## Step 3. Make yourself the first admin
 
-1. On the live site, click **Member login > Request member access** and sign up (or use *Continue with Google*).
+1. On the live site, click **Member login > Request member access** and sign up with your Towson email (only @students.towson.edu and @towson.edu addresses can sign up).
    You'll see "Waiting for board approval".
 2. In Firebase: **Firestore Database > Data > users >** click your document. Change
    - `status` from `pending` to `approved`
