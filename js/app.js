@@ -89,7 +89,7 @@ const STARTER = {
   projects: [
     { title: "SEC Portfolio Template", description: "A clean, dark starter portfolio that members turn into their own site on GitHub Pages during the portfolio workshop.", url: "", repo: "", tags: "html, css, github pages", builtBy: "SEC board" },
     { title: "Internship Tracker", description: "A no-code app on Google Sheets + AppSheet that tracks applications, deadlines and interview stages, with an optional Gmail auto-import script.", url: "", repo: "", tags: "appsheet, apps script, no-code", builtBy: "SEC board" },
-    { title: "This website", description: "The SEC site you're on: public pages, member login, board approvals and a members hub. Plain JavaScript on GitHub Pages with Firebase.", url: "", repo: "", tags: "javascript, firebase, github pages", builtBy: "SEC board" }
+    { title: "SEC Website", description: "The site you're on: public pages, member login with board approval, a members hub with slides and RSVPs, and an admin dashboard. Plain JavaScript on GitHub Pages with Firebase.", url: "https://jociejanowich.github.io/SEC-Website/", repo: "https://github.com/jociejanowich/SEC-Website", tags: "javascript, firebase, github pages", builtBy: "SEC board" }
   ]
 };
 const COLLECTIONS = ["meetings", "projects", "announcements", "resources", "links"];
