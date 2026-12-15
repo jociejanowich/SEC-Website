@@ -256,3 +256,7 @@ td .btn-row { gap: 6px; flex-wrap: nowrap; }
 .notice { background: #1a1400; border: 1px solid #4a3a00; border-radius: 12px; padding: 14px 16px; color: var(--gold-2); }
 .page-head { padding: 48px 0 24px; }
 .page-head p { color: var(--dim); max-width: 640px; }
+
+/* instagram posts on past meetings */
+.insta { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+.insta iframe { width: 100%; height: 560px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }

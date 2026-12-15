@@ -298,7 +298,17 @@ function downloadIcs(m) {
   a.download = `sec-${m.id}.ics`; a.click();
 }
 
-function eventCard(m, { rsvps = [], resourcesCount = 0 } = {}) {
+// Instagram post/reel links -> embed URLs. Only instagram.com links are accepted.
+function instaEmbeds(text) {
+  const ids = [...String(text || "").matchAll(/instagram\.com\/(?:[\w.]+\/)?(p|reel|tv)\/([A-Za-z0-9_-]+)/g)].map((x) => `${x[1]}/${x[2]}`);
+  return [...new Set(ids)].slice(0, 6);
+}
+function instaBlock(m) {
+  const posts = instaEmbeds(m.instagram);
+  if (!posts.length) return "";
+  return `<div class="insta">${posts.map((id) => `<iframe src="https://www.instagram.com/${esc(id)}/embed/captioned/" loading="lazy" title="Instagram post from ${esc(m.title)}" allowtransparency="true" scrolling="no"></iframe>`).join("")}</div>`;
+}
+function eventCard(m, { rsvps = [], resourcesCount = 0, photos = false } = {}) {
   const past = isPast(m);
   const going = rsvps.filter((r) => r.meetingId === m.id);
   const mine = going.some((r) => r.uid === state.user?.uid);
@@ -314,6 +324,7 @@ function eventCard(m, { rsvps = [], resourcesCount = 0 } = {}) {
       </div>
       <p>${nl2br(m.description)}</p>
       ${past && m.recap ? `<p class="recap">${nl2br(m.recap)}</p>` : ""}
+      ${photos ? instaBlock(m) : ""}
       <div>${tags(m.tags)}</div>
       <div class="actions">
         ${!past ? calLinks(m) : ""}
@@ -456,7 +467,7 @@ async function pageEvents(main) {
   const { up, past } = sortMeetings(meetings);
   const view = sessionStore("events-view") || "upcoming";
   const resCount = (id) => extras.resources.filter((r) => r.meetingId === id).length;
-  const card = (m) => eventCard(m, { rsvps: extras.rsvps, resourcesCount: resCount(m.id) });
+  const card = (m) => eventCard(m, { rsvps: extras.rsvps, resourcesCount: resCount(m.id), photos: true });
   main.innerHTML = `
   <div class="wrap page-head">
     <span class="eyebrow">// events</span>
@@ -679,6 +690,7 @@ const SCHEMAS = {
     { k: "location", label: "Location", placeholder: "YR 401 or Zoom" },
     { k: "description", label: "Description", type: "textarea" },
     { k: "recap", label: "Recap (shown once it's in the past)", type: "textarea" },
+    { k: "instagram", label: "Instagram post links (one per line, shown on the Events page)", type: "textarea", placeholder: "https://www.instagram.com/p/..." },
     { k: "tags", label: "Tags (comma separated)", placeholder: "python, beginner" }],
     cols: (m) => [esc(m.title), esc(m.date ? fmtDate(m.date, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "TBA"), esc(m.type)], head: ["Title", "When", "Type"] },
   resources: { label: "Resources", one: "resource", fields: [
@@ -805,7 +817,7 @@ function editForm(col, row, meetings, done) {
   const s = SCHEMAS[col], v = row || {};
   const field = (f) => {
     const id = "e-" + f.k, val = v[f.k] ?? "";
-    if (f.type === "textarea") return `<div class="field"><label for="${id}">${f.label}</label><textarea id="${id}" name="${f.k}">${esc(val)}</textarea></div>`;
+    if (f.type === "textarea") return `<div class="field"><label for="${id}">${f.label}</label><textarea id="${id}" name="${f.k}" placeholder="${esc(f.placeholder || "")}">${esc(val)}</textarea></div>`;
     if (f.type === "checkbox") return `<div class="field check"><input type="checkbox" id="${id}" name="${f.k}" ${val ? "checked" : ""}><label for="${id}">${f.label}</label></div>`;
     if (f.type === "select") return `<div class="field"><label for="${id}">${f.label}</label><select id="${id}" name="${f.k}">${f.options.map((o) => `<option ${o === val ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
     if (f.type === "meeting") return `<div class="field"><label for="${id}">${f.label}</label><select id="${id}" name="${f.k}"><option value="">General (no meeting)</option>${meetings.map((m) => `<option value="${esc(m.id)}" ${m.id === val ? "selected" : ""}>${esc(m.title)}</option>`).join("")}</select></div>`;
