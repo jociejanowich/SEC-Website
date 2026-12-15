@@ -202,9 +202,9 @@ const invalidate = (...cols) => cols.forEach((c) => delete state.cache[c]);
 /* ---------------------------------------------------------------- shell: nav, routing */
 function renderNav() {
   const r = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] || "home";
-  const links = [["home", "Home", "#/"], ["events", "Events", "#/events"], ["projects", "Projects", "#/projects"]];
+  const links = [["home", "Home", "#/"], ["events", "Events", "#/events"], ["projects", "Projects", "#/projects"], ["contact", "Contact", "#/contact"]];
   if (isMember()) links.push(["members", "Members hub", "#/members"]);
-  if (isAdmin()) links.push(["admin", `Admin${state.pendingCount ? ` <span class="badge" title="Pending requests">${state.pendingCount}</span>` : ""}`, "#/admin"]);
+  if (isAdmin()) links.push(["admin", `Admin${state.pendingCount + (state.newMessages || 0) ? ` <span class="badge" title="Pending requests and new messages">${state.pendingCount + (state.newMessages || 0)}</span>` : ""}`, "#/admin"]);
   let html = links.map(([k, label, href]) => `<a href="${href}" class="${r === k ? "active" : ""}">${label}</a>`).join("");
   html += state.user
     ? `<a href="#/account" class="${r === "account" ? "active" : ""}">${esc(state.user.name?.split(" ")[0] || "Account")}</a><a href="#" data-signout>Sign out</a>`
@@ -214,7 +214,7 @@ function renderNav() {
   $("[data-signout]")?.addEventListener("click", async (e) => { e.preventDefault(); await api.signOut(); location.hash = "#/"; toast("Signed out."); });
 }
 
-const routes = { home: pageHome, events: pageEvents, projects: pageProjects, login: pageLogin, members: pageMembers, admin: pageAdmin, account: pageAccount };
+const routes = { home: pageHome, events: pageEvents, projects: pageProjects, login: pageLogin, members: pageMembers, admin: pageAdmin, account: pageAccount, contact: pageContact };
 async function route() {
   const [name, ...rest] = location.hash.replace(/^#\/?/, "").split("?")[0].split("/");
   const fn = routes[name || "home"] || pageHome;
@@ -226,7 +226,7 @@ async function route() {
   main.innerHTML = '<div class="spinner" aria-label="Loading"></div>';
   try { await fn(main, rest); } catch (e) { console.error(e); main.innerHTML = `<div class="wrap page-head"><h1>Hmm.</h1><p>${esc(e.message)}</p><a class="btn" href="#/">Back home</a></div>`; }
   window.scrollTo(0, 0);
-  document.title = { home: "SEC at Towson", events: "Events · SEC", projects: "Projects · SEC", login: "Member login · SEC", members: "Members hub · SEC", admin: "Admin · SEC", account: "Account · SEC" }[name || "home"] || "SEC at Towson";
+  document.title = { home: "SEC at Towson", events: "Events · SEC", projects: "Projects · SEC", login: "Member login · SEC", members: "Members hub · SEC", admin: "Admin · SEC", account: "Account · SEC", contact: "Contact · SEC" }[name || "home"] || "SEC at Towson";
 }
 
 /* ---------------------------------------------------------------- hero: binary rain + typing */
@@ -448,7 +448,7 @@ async function pageHome(main) {
     <div class="wrap">
       <div class="cta">
         <div><h2>Ready to build with us?</h2><p class="dim">Sign up on Involved@TU, then create a member account here to unlock slides, starter files and the club Discord.</p></div>
-        <div class="btn-row"><a class="btn primary" href="${esc(CFG.joinUrl)}" target="_blank" rel="noopener">Join on Involved@TU</a><a class="btn" href="#/login?signup">Create member account</a></div>
+        <div class="btn-row"><a class="btn primary" href="${esc(CFG.joinUrl)}" target="_blank" rel="noopener">Join on Involved@TU</a><a class="btn" href="#/login?signup">Create member account</a><a class="btn ghost" href="#/contact">${icon("briefcase")} Recruiters: contact us</a></div>
       </div>
     </div>
   </section>`;
@@ -718,12 +718,14 @@ async function pageAdmin(main) {
   if (!isAdmin()) { location.hash = state.user ? "#/account" : "#/login"; return; }
   const tab = sessionStore("admin-tab") || "people";
   const users = await api.users();
-  state.pendingCount = users.filter((u) => u.status === "pending").length; renderNav();
+  state.pendingCount = users.filter((u) => u.status === "pending").length;
+  state.newMessages = (await api.list("messages").catch(() => [])).filter((m) => m.status === "new").length; renderNav();
   main.innerHTML = `<div class="wrap page-head">
       <span class="eyebrow">// sudo</span><h1>Board admin</h1>
       <p>Approve new members, and keep meetings, resources, links and announcements up to date. Changes go live for everyone right away.</p>
       <div class="tabs" id="atabs">
         <button data-t="people">${icon("users")} People ${state.pendingCount ? `<span class="badge">${state.pendingCount}</span>` : ""}</button>
+        <button data-t="inbox">${icon("mail")} Inbox ${state.newMessages ? `<span class="badge">${state.newMessages}</span>` : ""}</button>
         ${Object.entries(SCHEMAS).map(([k, s]) => `<button data-t="${k}">${s.label}</button>`).join("")}
       </div></div>
     <div class="wrap" id="abody"></div>`;
@@ -732,7 +734,9 @@ async function pageAdmin(main) {
     sessionStore("admin-tab", t);
     $$("#atabs button", main).forEach((b) => b.classList.toggle("on", b.dataset.t === t));
     body.innerHTML = '<div class="spinner"></div>';
-    if (t === "people") await adminPeople(body, () => pageAdmin(main)); else await adminCrud(body, t);
+    if (t === "people") await adminPeople(body, () => pageAdmin(main));
+    else if (t === "inbox") await adminInbox(body, () => pageAdmin(main));
+    else await adminCrud(body, t);
   };
   $$("#atabs button", main).forEach((b) => b.addEventListener("click", () => show(b.dataset.t)));
   await show(tab);
@@ -863,10 +867,91 @@ function confirmBox(title, text) {
   });
 }
 
+
+/* ---------------------------------------------------------------- page: contact
+ * Each message is saved to Firestore (Admin > Inbox) and also emailed through FormSubmit
+ * (config.js > contactFormEndpoint). If one of the two fails, the other still gets it. */
+async function pageContact(main) {
+  const u = state.user;
+  main.innerHTML = `
+  <div class="wrap page-head"><span class="eyebrow">// contact</span><h1>Get in touch</h1>
+    <p>Questions about SEC, a company or recruiter who wants to work with our members, or a speaker or workshop idea? Send us a message and the board will get back to you by email.</p></div>
+  <div class="wrap contact">
+    <form class="card form" novalidate>
+      <div class="grid g2">
+        <div class="field"><label for="c-name">Name</label><input id="c-name" name="name" required maxlength="100" autocomplete="name" value="${esc(u?.name || "")}"></div>
+        <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" required maxlength="200" autocomplete="email" value="${esc(u?.email || "")}"></div>
+      </div>
+      <div class="grid g2">
+        <div class="field"><label for="c-who">I'm a…</label><select id="c-who" name="who">${["Student", "Recruiter / company", "Faculty or staff", "Speaker or partner", "Other"].map((o) => `<option>${o}</option>`).join("")}</select></div>
+        <div class="field"><label for="c-org">Company or organization (optional)</label><input id="c-org" name="org" maxlength="150" autocomplete="organization"></div>
+      </div>
+      <div class="field"><label for="c-subject">Subject</label><input id="c-subject" name="subject" required maxlength="150"></div>
+      <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="message" required maxlength="4000"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="c-web">Leave this empty</label><input id="c-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="form-msg" aria-live="polite"></p>
+      <button class="btn primary" type="submit" style="justify-self:start">${icon("mail")} Send message</button>
+    </form>
+    <aside>
+      <div class="card" style="margin-bottom:16px"><h3>${icon("briefcase")} Recruiters &amp; companies</h3>
+        <p class="dim">We'd love to host info sessions, tech talks, resume reviews and workshops. Tell us what you have in mind and when you're available.</p></div>
+      <div class="card"><h3>${icon("school")} Students</h3>
+        <p class="dim">Want to join? Sign up on <a href="${esc(CFG.joinUrl)}" target="_blank" rel="noopener">Involved@TU</a>, then <a href="#/login?signup">request member access</a> here for slides, files and our Discord.</p></div>
+    </aside>
+  </div>`;
+  const form = $("form", main), msg = $(".form-msg", main), btn = $("button[type=submit]", main);
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(form));
+    Object.keys(f).forEach((k) => (f[k] = String(f[k]).trim()));
+    const fail = (t) => { msg.className = "form-msg err"; msg.textContent = t; };
+    if (f.website) return; // bot filled the hidden field
+    if (!f.name || !f.email || !f.subject || !f.message) return fail("Please fill in your name, email, subject and message.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return fail("That email address doesn't look right.");
+    let last = 0; try { last = +localStorage.getItem("sec-contact-at") || 0; } catch {}
+    if (Date.now() - last < 60e3) return fail("Thanks! Please wait a minute before sending another message.");
+    btn.disabled = true; msg.className = "form-msg"; msg.textContent = "Sending…";
+    const data = { name: f.name, email: f.email, who: f.who, org: f.org, subject: f.subject, message: f.message, status: "new", createdAt: new Date().toISOString() };
+    const results = await Promise.allSettled([
+      api.add("messages", data),
+      CFG.contactFormEndpoint ? fetch(CFG.contactFormEndpoint, {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ _subject: `SEC website: ${f.subject}`, _template: "table", _captcha: "false", _replyto: f.email,
+          Name: f.name, Email: f.email, From: f.who, Organization: f.org || "-", Subject: f.subject, Message: f.message })
+      }).then((r) => { if (!r.ok) throw new Error("email " + r.status); }) : Promise.reject(new Error("no endpoint"))
+    ]);
+    results.forEach((r) => r.status === "rejected" && console.warn("contact:", r.reason));
+    if (results.some((r) => r.status === "fulfilled")) {
+      try { localStorage.setItem("sec-contact-at", String(Date.now())); } catch {}
+      form.innerHTML = `<div class="empty" style="border:0"><span class="mono">$ message --sent ✓</span>Thanks, ${esc(f.name.split(" ")[0])}! The SEC board will reply to ${esc(f.email)} soon.</div>`;
+    } else { btn.disabled = false; fail("Sorry, that didn't send. Please try again in a minute, or reach us through Involved@TU."); }
+  });
+}
+
+/* ---------------------------------------------------------------- admin: inbox */
+async function adminInbox(body, refresh) {
+  const rows = (await api.list("messages")).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  body.innerHTML = rows.length ? rows.map((m) => `<article class="card msg ${m.status === "new" ? "new" : ""}" style="margin-bottom:12px">
+      <div>${m.status === "new" ? '<span class="tag gold">New</span>' : '<span class="tag">Read</span>'}<span class="tag">${esc(m.who)}</span>${m.org ? `<span class="tag">${esc(m.org)}</span>` : ""}<span class="tag">${esc(m.createdAt ? new Date(m.createdAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "")}</span></div>
+      <h3>${esc(m.subject)}</h3>
+      <p class="small dim">${esc(m.name)} · ${esc(m.email)}</p>
+      <p>${nl2br(m.message)}</p>
+      <div class="btn-row">
+        <a class="btn sm primary" href="mailto:${esc(encodeURIComponent(m.email).replace(/%40/g, "@"))}?subject=${esc(encodeURIComponent("Re: " + m.subject))}">${icon("mail")} Reply by email</a>
+        <button class="btn sm" data-mark="${esc(m.id)}" data-to="${m.status === "new" ? "read" : "new"}">Mark ${m.status === "new" ? "read" : "unread"}</button>
+        <button class="btn sm danger ghost" data-delmsg="${esc(m.id)}">Delete</button>
+      </div></article>`).join("") : emptyState("cat inbox", "No messages yet. They'll show up here when someone uses the Contact page.");
+  $$("[data-mark]", body).forEach((b) => b.addEventListener("click", async () => { try { await api.update("messages", b.dataset.mark, { status: b.dataset.to }); refresh(); } catch (e) { toast(e.message); } }));
+  $$("[data-delmsg]", body).forEach((b) => b.addEventListener("click", async () => {
+    if (!(await confirmBox("Delete this message?", "This can't be undone."))) return;
+    try { await api.remove("messages", b.dataset.delmsg); toast("Deleted."); refresh(); } catch (e) { toast(e.message); }
+  }));
+}
+
 /* ---------------------------------------------------------------- boot */
 async function boot() {
   $("#year").textContent = `© ${new Date().getFullYear()} SEC at Towson University`;
-  $("#footer-links").innerHTML = `<a href="#/events">Events</a><a href="#/projects">Projects</a><a href="${esc(CFG.joinUrl)}" target="_blank" rel="noopener">Involved@TU</a><a href="#/login">Member login</a>`;
+  $("#footer-links").innerHTML = `<a href="#/events">Events</a><a href="#/projects">Projects</a><a href="#/contact">Contact</a><a href="${esc(CFG.joinUrl)}" target="_blank" rel="noopener">Involved@TU</a><a href="#/login">Member login</a>`;
   $(".nav-toggle").addEventListener("click", (e) => { const o = $("#nav-links").classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", o); });
   if (NOT_CONFIGURED) {
     $("#main").innerHTML = `<div class="wrap page-head"><span class="eyebrow">// setup</span><h1>Almost there.</h1>
@@ -882,7 +967,7 @@ async function boot() {
     state.user = user; state.ready = true;
     invalidate("announcements", "resources", "links", "rsvps");
     state.pendingCount = 0;
-    if (isAdmin()) { try { state.pendingCount = (await api.users()).filter((u) => u.status === "pending").length; } catch {} }
+    if (isAdmin()) { try { state.pendingCount = (await api.users()).filter((u) => u.status === "pending").length; state.newMessages = (await api.list("messages")).filter((m) => m.status === "new").length; } catch {} }
     const page = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0];
     if (!firstLoad && user && user.uid !== before) { location.hash = isMember() ? (isAdmin() && state.pendingCount ? "#/admin" : "#/members") : "#/account"; toast(isMember() ? `Welcome back, ${user.name.split(" ")[0]}!` : "Account created. Waiting for board approval."); if (page === "members" || page === "admin" || page === "account") route(); return; }
     if (firstLoad || page !== "home" || wasMember !== isMember()) route(); else renderNav();

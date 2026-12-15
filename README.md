@@ -7,7 +7,7 @@ Website for the **Software Engineering Club at Towson University**.
 
 ## What's on the site
 
-- **Public:** about the club, upcoming and past meetings (list, calendar, countdown, add to Google Calendar or .ics), Instagram posts from past meetings, a project showcase, and a Join button that goes to SEC on Involved@TU.
+- **Public:** about the club, upcoming and past meetings (list, calendar, countdown, add to Google Calendar or .ics), Instagram posts from past meetings, a project showcase, a Contact page for students and recruiters, and a Join button that goes to SEC on Involved@TU.
 - **Members (after board approval):** announcements, slides and starter files from each meeting, club links like Discord, and RSVPs.
 - **Board admins:** approve or deny sign-ups, make other officers admins, export the member list as CSV, and edit all content from the site.
 
@@ -24,6 +24,7 @@ Sign in at **Member login**, then use the **Admin** tab. No code needed.
 | Share slides or files after a meeting | Admin > Resources (paste the Canva or Drive link, pick the meeting) |
 | Change the Discord or other club links | Admin > Club links |
 | Post news for members | Admin > Announcements (tick "Pin to top" for important ones) |
+| Read and answer Contact page messages | Admin > Inbox (each message is also emailed to the address in `js/config.js`) |
 | Feature a project | Admin > Projects |
 | Download the member list | Admin > People > Export CSV |
 

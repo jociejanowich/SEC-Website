@@ -26,6 +26,11 @@ window.SEC_CONFIG = {
   // Shown in the footer for everyone. Members-only links (like Discord) are managed in the Admin page instead.
   publicContactUrl: "https://involved.towson.edu/organization/softwareengineeringclub",
 
+  // Contact page: messages are emailed through FormSubmit (free) and also saved in Admin > Inbox.
+  // After you activate FormSubmit, you can swap the email below for the random alias it gives you
+  // so your address isn't in the site's code.
+  contactFormEndpoint: "https://formsubmit.co/ajax/jjanowi2@students.towson.edu",
+
   // Time zone used for "Add to calendar" links.
   timeZone: "America/New_York"
 };

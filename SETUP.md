@@ -67,6 +67,13 @@ You only do this once. From now on, approve people and make other board members 
    Once a meeting's date has passed it moves to **Past**, where its recap appears.
 3. Check that the Canva links for slides are set to *Anyone with the link can view* in Canva, or members won't be able to open them.
 
+## Step 5. Turn on contact form emails
+
+Contact page messages always land in **Admin > Inbox**. To also get them by email:
+1. On the live site, open **Contact** and send yourself a test message.
+2. FormSubmit emails the address in `js/config.js` (`contactFormEndpoint`) an **activation link**. Click it. Check spam if you don't see it.
+3. Optional: FormSubmit's confirmation gives you a random alias. Replace your email in `contactFormEndpoint` with it so your address isn't in the site's code.
+
 ## Everyday use (no code needed)
 
 | I want to... | Go to |
@@ -77,6 +84,7 @@ You only do this once. From now on, approve people and make other board members 
 | Share slides after a meeting | Admin > Resources (paste the Canva/Drive link, pick the meeting) |
 | Change the Discord link | Admin > Club links |
 | Post news for members | Admin > Announcements (tick "Pin to top" for important ones) |
+| Read Contact page messages | Admin > Inbox |
 | Feature a member's project | Admin > Projects |
 | Get a member list | Admin > People > Export CSV |
 

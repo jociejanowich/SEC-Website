@@ -43,6 +43,21 @@ service cloud.firestore {
     match /resources/{id}     { allow read: if isMember(); allow write: if isAdmin(); }
     match /links/{id}         { allow read: if isMember(); allow write: if isAdmin(); }
 
+    // Contact form: anyone can send a message (size-limited); only admins can read, mark or delete.
+    match /messages/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'who', 'org', 'subject', 'message', 'status', 'createdAt'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.who is string && request.resource.data.who.size() <= 50
+        && request.resource.data.org is string && request.resource.data.org.size() <= 150
+        && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 150
+        && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 4000
+        && request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+    }
+
     // RSVP doc id is "<meetingId>_<uid>", so each member has at most one RSVP per meeting.
     match /rsvps/{rsvpId} {
       allow read: if isMember();
